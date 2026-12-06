@@ -130,6 +130,8 @@ class RimTracker:
         self.previous = None
 
     def update(self, image):
+        if image.shape[:2][::-1] != self.camera.size:
+            raise ValueError(f"Expected an image of size {self.camera.size}")
         frame = cv2.remap(image, *self.maps, cv2.INTER_LINEAR)
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         locked = True

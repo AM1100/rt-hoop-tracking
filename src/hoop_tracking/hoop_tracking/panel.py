@@ -44,7 +44,7 @@ def render(frame, scene, sample, observation, camera):
     _text(canvas, scene["title"], 29, 71, 0.53, MUTED)
     canvas[84:684, 28:828] = cv2.resize(image, (800, 600))
     cv2.rectangle(canvas, (28, 84), (827, 683), (83, 73, 61), 1)
-    _text(canvas, "Calibrated RGB  |  Original image coordinates preserved", 28, 705, 0.47, MUTED)
+    _text(canvas, "Calibrated RGB  |  Background masked", 28, 705, 0.47, MUTED)
 
     cv2.rectangle(canvas, (850, 84), (1252, 683), PANEL, -1)
     cv2.rectangle(canvas, (850, 84), (855, 201), color, -1)
@@ -61,7 +61,7 @@ def render(frame, scene, sample, observation, camera):
         _text(canvas, f"{value:+.3f}" if value is not None else "--", 1101, y, 0.74, color, 2)
 
     cv2.line(canvas, (871, 393), (1230, 393), (78, 67, 57), 1)
-    _text(canvas, "Rim short axis", 875, 421, 0.49, MUTED)
+    _text(canvas, "Rim short axis" if observation.center is not None else "Search short axis", 875, 421, 0.49, MUTED)
     _text(canvas, f"{2 * b:.1f} px", 1101, 421, 0.54, WHITE)
     _text(canvas, "Supported arc sectors", 875, 452, 0.49, MUTED)
     _text(canvas, f"{observation.arc_sectors:02d} / 12" if np.isfinite(observation.rmse) else "--", 1101, 452)
