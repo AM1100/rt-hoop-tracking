@@ -1,0 +1,34 @@
+{
+  "fps": 12,
+  "image_topic": "/camera/color/image_raw",
+  "rim_inner_diameter_m": 0.45,
+  "rim_outer_diameter_m": 0.50,
+  "rim_center_height_m": 1.50,
+  "camera_height_m": 0.62,
+  "scenes": [
+    {
+      "id": "near",
+      "title": "1.5 m / moving viewpoint",
+      "bag": "rim_1p5m_take2",
+      "tape_m": 1.5,
+      "seed_px": [319, 136, 87, 53, 0.04],
+      "keep_rows": [0, 269]
+    },
+    {
+      "id": "far",
+      "title": "3.4 m / thin rim",
+      "bag": "rim_3p4m",
+      "tape_m": 3.4,
+      "seed_px": [295, 286, 42, 12, 0.02],
+      "keep_rows": [194, 331]
+    },
+    {
+      "id": "clipped",
+      "title": "1.5 m / rim cut at top",
+      "bag": "rim_1p5m",
+      "tape_m": 1.5,
+      "seed_px": [318, 4, 87, 52, 0.02],
+      "keep_rows": [0, 153]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+build/
+install/
+log/
+runs/
+__pycache__/
+*.py[cod]
