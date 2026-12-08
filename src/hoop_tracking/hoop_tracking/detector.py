@@ -19,6 +19,7 @@ ASPECT_TOLERANCE = 0.10
 MIN_INNER_EDGE_SAMPLES = 25
 MIN_INNER_ARC_SECTORS = 6
 MAX_POSITION_JUMP_M = 0.35
+SIZE_PRIOR_WEIGHT = 3
 
 
 @dataclass
@@ -118,7 +119,7 @@ def _fit_ellipse_robust(points, prior, scale=1.0):
     return best_fit
 
 
-def _observe_edges(gray, prior, scale=1.0):
+def _observe_edges(gray, prior, scale=1.0, reference=None, prior_weight=0):
     region = prior
     result = None
     for _ in range(3):
@@ -133,6 +134,13 @@ def _observe_edges(gray, prior, scale=1.0):
             # The right-hand arc is less often contaminated by the backboard frame.
             right = fit_points[:, 0] > prior[0]
             fit_points = np.concatenate((fit_points, fit_points[right]), axis=0)
+        if reference is not None and prior_weight > 0:
+            # The rim silhouette stays close to the calibrated size; anchor it
+            # so lower-left backboard/net edges cannot inflate the ellipse.
+            curve, _ = ellipse_samples(reference)
+            fit_points = np.concatenate(
+                (fit_points, np.tile(curve, (int(prior_weight), 1))), axis=0
+            )
         try:
             fit = _fit_ellipse_robust(fit_points, prior, scale=scale)
         except cv2.error:
@@ -230,6 +238,12 @@ class RimTracker:
             if up_camera is not None:
                 self.up_camera = up_camera
                 self.calibration_residual = residual
+        self.seed_axes = (float(self.seed[2]), float(self.seed[3]))
+        self.prior_weight = (
+            SIZE_PRIOR_WEIGHT
+            if self.scale > 1.5 and self.up_camera is not None
+            else 0
+        )
         self.range_scale = 1.0
         if self.up_camera is not None and horizontal_distance is not None:
             candidates = list(circle_poses(self.seed, self.camera.k, self.radius))
@@ -319,7 +333,12 @@ class RimTracker:
 
         ksize = 5 if self.scale > 1.5 else 3
         smooth = cv2.GaussianBlur(gray.astype(np.float32), (ksize, ksize), 0.65 * self.scale)
-        measurement = _observe_edges(smooth, self.seed, scale=self.scale)
+        reference = self.seed.copy()
+        reference[2], reference[3] = self.seed_axes
+        measurement = _observe_edges(
+            smooth, self.seed, scale=self.scale,
+            reference=reference, prior_weight=self.prior_weight,
+        )
         if measurement is None:
             return Observation("ARC_FIT_FAILED", self.seed)
         ellipse, count, sectors, rmse = measurement
