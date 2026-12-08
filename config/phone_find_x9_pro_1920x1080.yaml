@@ -1,0 +1,24 @@
+# OPPO Find X9 Pro back_main (23.0 mm 35mm-equiv), 1920x1080 video.
+# Nominal pinhole intrinsics derived from MP4 metadata (fx = fy = 1920 * 23 / 36 = 1226.67 px).
+# Distortion coefficients set to zero (phone video pipeline applies ISP lens correction).
+# Note: Astra Pro 640x480 chessboard calibration cannot be reused directly for a different lens/FOV.
+image_width: 1920
+image_height: 1080
+camera_name: phone_find_x9_pro_main
+distortion_model: plumb_bob
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [1226.6666666667, 0.0000000000, 960.0000000000, 0.0000000000, 1226.6666666667, 540.0000000000, 0.0000000000, 0.0000000000, 1.0000000000]
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.0000000000, 0.0000000000, 0.0000000000, 0.0000000000, 0.0000000000]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1.0000000000, 0.0000000000, 0.0000000000, 0.0000000000, 1.0000000000, 0.0000000000, 0.0000000000, 0.0000000000, 1.0000000000]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [1226.6666666667, 0.0000000000, 960.0000000000, 0.0000000000, 0.0000000000, 1226.6666666667, 540.0000000000, 0.0000000000, 0.0000000000, 0.0000000000, 1.0000000000, 0.0000000000]

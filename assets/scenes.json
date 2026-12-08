@@ -8,23 +8,31 @@
   "scenes": [
     {
       "id": "near",
-      "title": "1.5 m / moving viewpoint",
+      "title": "Phone 1080p near / moving viewpoint",
+      "camera_config": "phone_find_x9_pro_calibrated.yaml",
+      "camera_height_m": 0.84,
+      "calibrate_pose": true,
       "bag": "rim_1p5m_take2",
       "tape_m": 1.5,
-      "seed_px": [319, 136, 87, 53, 0.04],
-      "keep_rows": [0, 269]
+      "seed_px": [922, 240, 258, 142, 0.02],
+      "keep_rows": [0, 1080]
     },
     {
       "id": "far",
-      "title": "3.4 m / thin rim",
+      "title": "Phone 1080p far / moving viewpoint",
+      "camera_config": "phone_find_x9_pro_calibrated.yaml",
+      "camera_height_m": 0.47,
+      "calibrate_pose": true,
       "bag": "rim_3p4m",
       "tape_m": 3.4,
-      "seed_px": [295, 286, 42, 12, 0.02],
-      "keep_rows": [194, 331]
+      "seed_px": [908, 309, 128, 55, 0.01],
+      "keep_rows": [0, 1080]
     },
     {
       "id": "clipped",
-      "title": "1.5 m / rim cut at top",
+      "title": "Astra Pro 1.5 m / rim cut at top (interference)",
+      "camera_config": "astra_pro_color_640x480.yaml",
+      "camera_height_m": 0.62,
       "bag": "rim_1p5m",
       "tape_m": 1.5,
       "seed_px": [318, 4, 87, 52, 0.02],

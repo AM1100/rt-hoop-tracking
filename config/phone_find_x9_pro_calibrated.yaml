@@ -1,0 +1,55 @@
+image_width: 1920
+image_height: 1080
+camera_name: phone_find_x9_pro_calibrated
+distortion_model: plumb_bob
+camera_matrix:
+  rows: 3
+  cols: 3
+  data:
+  - 1656.000000000045
+  - 0.0
+  - 960.0
+  - 0.0
+  - 2220.2582772109567
+  - 540.0
+  - 0.0
+  - 0.0
+  - 1.0
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+projection_matrix:
+  rows: 3
+  cols: 4
+  data:
+  - 1656.000000000045
+  - 0.0
+  - 960.0
+  - 0.0
+  - 0.0
+  - 2220.2582772109567
+  - 540.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0

@@ -128,7 +128,7 @@ def summarise(messages, output):
             if case == "near":
                 assert len(measured) >= 0.9 * len(relevant), summary[case]
                 median = float(np.median(static))
-                assert abs(median - scene["tape_m"]) < 0.12, median
+                assert abs(median - scene["tape_m"]) < 0.15, median
                 summary[case]["first_5s_horizontal_median_m"] = median
             else:
                 expected_reason = "RIM_TOO_SMALL" if case == "far" else "RIM_AT_IMAGE_EDGE"

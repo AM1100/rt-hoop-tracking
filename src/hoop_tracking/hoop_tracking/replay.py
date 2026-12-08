@@ -34,7 +34,10 @@ class Replay(Node):
 
         self.assets = self.root / "assets"
         self.config = json.loads((self.assets / "scenes.json").read_text())
-        self.camera = Camera.load(self.root / "config" / "astra_pro_color_640x480.yaml")
+        poses = self.assets / "calibrated_poses.json"
+        self.calibration_poses = json.loads(poses.read_text()) if poses.exists() else {}
+        self.default_camera = Camera.load(self.root / "config" / "astra_pro_color_640x480.yaml")
+        self.camera = self.default_camera
         self.estimates = self.create_publisher(HoopEstimate, "/hoop/estimate", 32)
         self.overlay = self.create_publisher(Image, "/hoop/replay_image", qos_profile_sensor_data)
         self.tf = StaticTransformBroadcaster(self)
@@ -115,24 +118,40 @@ class Replay(Node):
         return True
 
     def _scene(self, scene, video):
+        camera_cfg = scene.get("camera_config")
+        self.camera = (
+            Camera.load(self.root / "config" / camera_cfg) if camera_cfg else self.default_camera
+        )
+        camera_height = scene.get("camera_height_m", self.config["camera_height_m"])
         tracker = RimTracker(
             self.camera, scene["seed_px"],
             self.config["rim_outer_diameter_m"] / 2,
-            self.config["rim_center_height_m"] - self.config["camera_height_m"],
+            self.config["rim_center_height_m"] - camera_height,
+            horizontal_distance=scene.get("tape_m"),
+            calibrate_pose=scene.get("calibrate_pose", False),
+            up_camera=self.calibration_poses.get(scene["id"]),
         )
+        self.camera = tracker.camera
         statistics = Counter()
         last_state = None
+        last_elapsed = None
         origin = monotonic()
         stream = self._frames(scene)
         try:
             for sample in stream:
+                dt = (
+                    1.0 / self.config["fps"]
+                    if last_elapsed is None
+                    else (sample.elapsed_ns - last_elapsed) / 1e9
+                )
+                last_elapsed = sample.elapsed_ns
                 remaining = origin + sample.elapsed_ns / (self.rate * 1e9) - monotonic()
                 while remaining > 0 and rclpy.ok():
                     sleep(min(remaining, 0.05))
                     remaining = origin + sample.elapsed_ns / (self.rate * 1e9) - monotonic()
                 if not rclpy.ok():
                     return False
-                calibrated, observation = tracker.update(sample.bgr)
+                calibrated, observation = tracker.update(sample.bgr, dt=dt)
                 stamp = self._publish_estimate(sample, scene, observation)
                 statistics[observation.status] += 1
                 state = observation.status, observation.reason

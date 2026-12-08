@@ -15,11 +15,13 @@ ORANGE = (98, 157, 252)
 REASONS = {
     "ARC_AND_SCALE_OK": ("Rim contour agrees with the", "calibrated circle model."),
     "RIM_AT_IMAGE_EDGE": ("Rim crosses the frame margin.", "The circle is only partly visible."),
-    "RIM_TOO_SMALL": ("Rim short axis is below 40 px.", "Reliable scale is unavailable."),
+    "RIM_TOO_SMALL": ("Rim short axis is below the", "resolution-scaled limit."),
     "TRACK_LOST": ("Too few stable image features.", "The tracking region is uncertain."),
     "ARC_FIT_FAILED": ("The circle fit could not be", "confirmed by this frame."),
     "ARC_SUPPORT_LOW": ("Too little consistent rim arc", "supports the measurement."),
     "HEIGHT_INCONSISTENT": ("The recovered circle disagrees", "with the measured height prior."),
+    "TRACK_INCONSISTENT": ("Contour shape disagrees with the", "initialised rim geometry."),
+    "DUAL_EDGE_LOW": ("The inner rim edge is not", "supported by this frame."),
 }
 
 
@@ -31,18 +33,23 @@ def render(frame, scene, sample, observation, camera):
     color = GREEN if observation.center is not None else ORANGE
     image = frame.copy()
     cx, cy, a, b, angle = observation.ellipse
-    cv2.ellipse(image, ((cx, cy), (2 * a, 2 * b), np.degrees(angle)), color, 2, cv2.LINE_AA)
+    stroke = max(2, int(round(2 * image.shape[1] / 640)))
+    cv2.ellipse(image, ((cx, cy), (2 * a, 2 * b), np.degrees(angle)), color, stroke, cv2.LINE_AA)
     if observation.center is not None:
         optical = OPTICAL_TO_BASE.T @ observation.center
         projected = camera.k @ optical
         point = tuple(np.rint(projected[:2] / projected[2]).astype(int))
-        cv2.drawMarker(image, point, color, cv2.MARKER_CROSS, 15, 2, cv2.LINE_AA)
+        cv2.drawMarker(image, point, color, cv2.MARKER_CROSS, int(round(15 * image.shape[1] / 640)), stroke, cv2.LINE_AA)
 
     canvas = np.full((SIZE[1], SIZE[0], 3), BACKGROUND, np.uint8)
     _text(canvas, "Basketball rim tracking", 28, 43, 0.99, WHITE, 2)
     _text(canvas, "ROS 2 replay", 1100, 40, 0.69, MUTED)
     _text(canvas, scene["title"], 29, 71, 0.53, MUTED)
-    canvas[84:684, 28:828] = cv2.resize(image, (800, 600))
+    h_img, w_img = image.shape[:2]
+    scale_view = min(800 / w_img, 600 / h_img)
+    rw, rh = int(round(w_img * scale_view)), int(round(h_img * scale_view))
+    ox, oy = 28 + (800 - rw) // 2, 84 + (600 - rh) // 2
+    canvas[oy:oy + rh, ox:ox + rw] = cv2.resize(image, (rw, rh))
     cv2.rectangle(canvas, (28, 84), (827, 683), (83, 73, 61), 1)
     _text(canvas, "Calibrated RGB  |  Background masked", 28, 705, 0.47, MUTED)
 
