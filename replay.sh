@@ -16,7 +16,7 @@ if [[ -z "${ROS_DISTRO:-}" ]]; then
 fi
 
 cd "$root"
-colcon build --symlink-install --packages-up-to hoop_tracking
+colcon build --packages-up-to hoop_tracking
 source "$root/install/setup.bash"
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-86}"
 export ROS_AUTOMATIC_DISCOVERY_RANGE="${ROS_AUTOMATIC_DISCOVERY_RANGE:-LOCALHOST}"

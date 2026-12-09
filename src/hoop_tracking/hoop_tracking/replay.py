@@ -70,6 +70,11 @@ class Replay(Node):
 
     def _frames(self, scene):
         if self.raw_root:
+            if self.camera.size != (640, 480):
+                raise ValueError(
+                    "raw MCAP replay only supports the 640x480 Astra scene; "
+                    "use case:=clipped or omit raw_root"
+                )
             return bag_frames(
                 Path(self.raw_root) / scene["bag"],
                 self.config["image_topic"],

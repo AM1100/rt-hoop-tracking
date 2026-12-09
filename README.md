@@ -65,11 +65,11 @@ ros2 topic echo /hoop/estimate
 ### 使用原始录包或导出演示
 
 ```bash
-./replay.sh raw_root:="$HOME/astra_recordings"
+./replay.sh case:=clipped raw_root:="$HOME/astra_recordings"
 ./replay.sh rate:=0.85 record:="$PWD/runs/hoop_demo.mp4"
 ```
 
-原始录包入口使用同样的采样与背景遮盖。视频是回放节点实际生成的同步界面，记录同一批发布的测量结果。
+`raw_root` 只覆盖 Astra 640×480 的裁切段；near/far 是手机 1920×1080 视频样本，由仓库直接提供，不对应这些 MCAP。原始录包入口使用同样的采样与背景遮盖。视频是回放节点实际生成的同步界面，记录同一批发布的测量结果。
 
 ### 复现提交演示视频
 
@@ -90,10 +90,11 @@ source install/setup.bash
 | 篮圈内径 | 45 cm | 在环面上过圆心量内沿到内沿，记录实物规格 |
 | 篮圈外径 | 50 cm | 在环面上过圆心量外沿到外沿，外沿解算使用 0.25 m 半径 |
 | 篮圈离地高度 | 150 cm | 地面到环面，标定高度差和验距 |
-| 拍摄镜头离地高度 | 61–63 cm | 地面到镜头中心，计算取 62 cm，筐心到镜头高度差取 0.88 m |
+| Astra 裁切段镜头离地高度 | 61–63 cm | 地面到镜头中心，计算取 62 cm，筐心到镜头高度差取 0.88 m |
+| 手机 near/far 标定高度 | 0.84 m / 0.47 m | 各段机位不同，作为 `assets/scenes.json` 的 `camera_height_m` 输入；对应高度差 0.66 m / 1.03 m |
 | 两处拍摄标记 | 1.5 m、3.4 m | 沿地面从篮圈中心投影量到相机测点；作为片头静止段的独立验距数据 |
 
-数据来自杨钊在实验室对同一实物采集的 `rim_1p5m_take2`、`rim_3p4m`、`rim_1p5m` 三个 MCAP 原包；手机近/远样本由 OPPO Find X9 Pro 主摄 1920×1080 原视频重采样。代码仓库提供三段 **12 Hz** 的彩色回放样本及逐帧时间戳表（近/远 1920×1080，裁切 640×480）。手机内参已用静态 near/far 种子与已知水平距离/高度标定，见 `config/phone_find_x9_pro_calibrated.yaml`；标定脚本为 `tools/calibrate_phone.py`，每段重力方向写入 `assets/calibrated_poses.json`。样本保留像素坐标，在各段固定范围之外遮盖与目标无关的背景。`tools/prepare_samples.py` 可从原包重建。
+数据来自杨钊在实验室对同一实物采集的 `rim_1p5m_take2`、`rim_3p4m`、`rim_1p5m` 三个 MCAP 原包；手机近/远样本由 OPPO Find X9 Pro 主摄 1920×1080 原视频重采样。代码仓库提供三段 **12 Hz** 的彩色回放样本及逐帧时间戳表（近/远 1920×1080，裁切 640×480）。手机内参已用静态 near/far 种子与已知水平距离/高度标定，见 `config/phone_find_x9_pro_calibrated.yaml`；标定脚本为 `tools/calibrate_phone.py`，每段重力方向写入 `assets/calibrated_poses.json`。样本保留像素坐标，在各段固定范围之外遮盖与目标无关的背景。`tools/prepare_samples.py` 从 Astra 原包重建 640×480 裁切样本；手机 near/far 样本来自原视频，仓库直接提供。
 
 同一相机的 `astra_calib_take2` 棋盘格录像用于彩色内参标定。识别 9×9 内角点，使用 45 个姿态，横竖格距使用实测比例 14.2:14.4。标定采用一个径向系数，拟合 RMS 0.35 px、时间分组留出帧的中位误差 0.25 px。棋盘格的绝对长度单位留待核实；篮圈三维尺度由独立实测的 50 cm 外径提供。参数见 `config/astra_pro_color_640x480.yaml`。
 
@@ -108,9 +109,10 @@ source install/setup.bash
 
 ## 验收与复跑
 
-在构建过的仓库中运行：
+从干净检出的仓库构建并运行：
 
 ```bash
+colcon build --packages-up-to hoop_tracking
 source install/setup.bash
 /usr/bin/python3 tools/verify_replay.py
 /usr/bin/python3 tools/measure_interference.py

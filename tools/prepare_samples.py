@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build the masked RGB review clips from the lab MCAP captures."""
+"""Build the masked 640x480 RGB review clips from the lab Astra MCAP captures.
+
+Phone near/far scenes are 1920x1080 video samples and have no matching MCAP;
+they are skipped here.
+"""
 import argparse
 import csv
 import json
@@ -57,6 +61,9 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     settings = json.loads((root / "assets" / "scenes.json").read_text())
     for scene in settings["scenes"]:
+        if "phone" in scene.get("camera_config", ""):
+            print(f"{scene['id']}: skipped (phone video is not an MCAP scene)")
+            continue
         export(scene, settings, args.bag_root, args.output)
 
 
