@@ -4,6 +4,8 @@
 
 提交仓库：<https://github.com/buyuhai/rt-hoop-tracking>
 
+详细技术报告：[`docs/technical-report.md`](docs/technical-report.md)。
+
 ## 演示视频
 
 [`media/demo.mp4`](media/demo.mp4)（1 分 42 秒，1280×720，12 fps）按 near、真实 far、合成 far、真实上沿裁切、重标裁切五段展示 `MEASURED` / `INVALID` 的判定。封面为 near 段首帧。
@@ -30,6 +32,7 @@
 | `assets/` | 三段 12 Hz 回放样本、逐帧时间戳、`scenes.json`、标定位姿 |
 | `tools/` | 样本准备、相机标定、回放核验、干扰量化、合成复核、演示视频生成 |
 | `media/` | 提交用演示视频、封面、15 s 标注与对比图 |
+| `docs/` | 技术方案与验收报告 |
 | `runs/` | 本地生成结果（`.gitignore` 忽略） |
 
 ## 一键回放
