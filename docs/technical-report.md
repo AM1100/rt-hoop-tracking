@@ -1,6 +1,6 @@
 # 运动视角下的篮筐三维追踪：技术方案与验收报告
 
-仓库：<https://github.com/buyuhai/rt-hoop-tracking> · 分支：`main` · 日期：2026-12-09
+仓库：<https://github.com/AM1100/rt-hoop-tracking> · 分支：`main` · 日期：2026-12-09
 
 本报告按“方案与实测、复现与输出、困难工况与结论”三部分说明系统的工程边界、测量依据和回放证据。所有数字均可由仓库内样本与 `tools/` 脚本复跑。
 
@@ -95,7 +95,7 @@
 已验证 ROS 2 Lyrical；`replay.sh` 同时探测 `lyrical` 和 `jazzy`。本报告的回放数字在 ROS 2 Jazzy 上复跑一致。
 
 ```bash
-git clone https://github.com/buyuhai/rt-hoop-tracking.git
+git clone https://github.com/AM1100/rt-hoop-tracking.git
 cd rt-hoop-tracking
 source /opt/ros/lyrical/setup.bash    # 或 jazzy
 rosdep install --from-paths src --ignore-src -r -y

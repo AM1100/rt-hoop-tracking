@@ -2,7 +2,9 @@
 
 用实验室实拍的 OPPO Find X9 Pro 1080p 彩色帧（近、远）和 Astra Pro 640×480 彩色帧（上沿裁切）估计篮圈中心。ROS 2 逐帧发布 `base_link` 中的三维位置、原始采集时间戳及 `MEASURED` / `INVALID` 状态。三段回放包含一次横移观测、远距离细环和图像上沿裁切。 [大任务与验收要求](https://gcnhkq914dqv.feishu.cn/wiki/YOlDwiw0oi9Aa4k3jn6ccRXWn6H)
 
-提交仓库：<https://github.com/buyuhai/rt-hoop-tracking>
+提交仓库：<https://github.com/AM1100/rt-hoop-tracking>
+
+本版本同步了 [buyuhai 的协作版本](https://github.com/buyuhai/rt-hoop-tracking/tree/d6523226535376196a974d7a155aed92430e96b1)。双方贡献保留在 Git 提交历史中。
 
 详细技术报告：[`docs/technical-report.md`](docs/technical-report.md)。
 
